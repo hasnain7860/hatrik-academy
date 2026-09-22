@@ -29,7 +29,7 @@ export default function Footer() {
             <ul className="space-y-3 text-sm">
               <li><Link href="/about" className="hover:text-white transition-colors">Why Us?</Link></li>
               <li>
-                <a href="https://hatrikventures.com" target="_blank" rel="noopener noreferrer" className="text-academy-blue hover:text-blue-400 font-bold transition-colors">
+                <a href="https://hatrik-ventures.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-academy-blue hover:text-blue-400 font-bold transition-colors">
                   Hatrik Ventures (B2B Studio)
                 </a>
               </li>

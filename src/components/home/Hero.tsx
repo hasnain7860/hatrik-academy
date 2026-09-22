@@ -26,7 +26,7 @@ export default function Hero() {
             EXPLORE COURSES
           </Link>
           <Link 
-            href="https://hatrikventures.com" 
+            href="https://hatrik-ventures.vercel.app/" 
             target="_blank"
             className="bg-white border-2 border-zinc-200 text-brand-navy px-8 py-4 rounded-md font-bold text-sm tracking-wide hover:border-brand-navy transition-all"
           >

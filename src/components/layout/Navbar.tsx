@@ -19,7 +19,7 @@ export default function Navbar() {
           <Link href="/about" className="text-brand-navy font-bold text-sm hover:text-academy-blue transition-colors">
             WHY US
           </Link>
-          <Link href="https://hatrikventures.com" target="_blank" className="text-zinc-500 font-medium text-sm hover:text-brand-navy transition-colors flex items-center gap-1">
+          <Link href="https://hatrik-ventures.vercel.app/" target="_blank" className="text-zinc-500 font-medium text-sm hover:text-brand-navy transition-colors flex items-center gap-1">
             Venture Studio 
             <span className="text-xs">&rarr;</span>
           </Link>

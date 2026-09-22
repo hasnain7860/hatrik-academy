@@ -39,11 +39,11 @@ export default function CourseGrid() {
                 {course.title}
               </h3>
               
-              <p className="text-brand-navy/70 mb-6 flex-grow leading-relaxed">
+              <p className="text-brand-navy/70 mb-6 leading-relaxed">
                 {course.description}
               </p>
               
-              <div className="space-y-4 mb-8">
+              <div className="space-y-3 mb-6">
                 <div className="flex items-center text-sm text-brand-navy/80 font-medium">
                   <span className="w-24 text-zinc-500 uppercase text-xs tracking-wider">Instructor:</span> 
                   {course.instructor}
@@ -59,6 +59,19 @@ export default function CourseGrid() {
                     </span>
                   ))}
                 </div>
+              </div>
+
+              {/* Syllabus / Modules Overview */}
+              <div className="mt-2 pt-6 border-t border-zinc-200 mb-8 flex-grow">
+                <h4 className="font-bold text-xs tracking-widest uppercase text-brand-navy mb-4">Syllabus Overview</h4>
+                <ul className="space-y-3">
+                  {course.modules.map((mod, index) => (
+                    <li key={index} className="text-sm text-brand-navy/80 flex items-start gap-3">
+                      <span className="text-academy-blue font-bold mt-0.5">✓</span>
+                      <span className="leading-tight">{mod}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <Link 
