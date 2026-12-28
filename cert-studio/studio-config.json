@@ -1,0 +1,10 @@
+{
+  "theme": "classic",
+  "nameSize": 46,
+  "signScale": 300,
+  "signOffsetY": 60,
+  "signOffsetX": 8,
+  "signCleanBg": false,
+  "signThreshold": 248,
+  "qrStyle": "branded"
+}

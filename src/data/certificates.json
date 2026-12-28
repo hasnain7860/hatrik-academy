@@ -1,0 +1,90 @@
+{
+  "organization": {
+    "academyName": "HATRIK Academy",
+    "parentCompany": "Hatrik Ventures",
+    "ceoName": "Muhammad Adil Khan",
+    "ceoTitle": "Chief Executive Officer, Hatrik Ventures",
+    "verifyBaseUrl": "https://hatrik-academy.vercel.app/verify"
+  },
+  "defaults": {
+    "courseTitle": "Graphic Designing",
+    "courseSubtitle": "Professional Canva Designing Course",
+    "description": "For successfully completing the 45-day intensive online Graphic Designing and Professional Canva Designing program at Hatrik Academy, mastering Logo Design, Social Media Post Creatives, Business Flyers, Promotional Banners, and YouTube Thumbnails through daily practical assignments, mentor evaluations, and real-world portfolio projects.",
+    "duration": "45 Days",
+    "startDate": "13 Nov 2026",
+    "issueDate": "28 Dec 2026",
+    "mode": "Online Cohort"
+  },
+  "certificates": [
+    {
+      "id": "HA-GD-2026-001",
+      "name": "Asfa Rubab",
+      "courseTitle": "Graphic Designing",
+      "courseSubtitle": "Professional Canva Designing Course",
+      "duration": "45 Days",
+      "startDate": "13 Nov 2026",
+      "issueDate": "28 Dec 2026",
+      "mode": "Online Cohort"
+    },
+    {
+      "id": "HA-GD-2026-002",
+      "name": "Komal Bashir",
+      "courseTitle": "Graphic Designing",
+      "courseSubtitle": "Professional Canva Designing Course",
+      "duration": "45 Days",
+      "startDate": "13 Nov 2026",
+      "issueDate": "28 Dec 2026",
+      "mode": "Online Cohort"
+    },
+    {
+      "id": "HA-GD-2026-003",
+      "name": "Iram Shaheen",
+      "courseTitle": "Graphic Designing",
+      "courseSubtitle": "Professional Canva Designing Course",
+      "duration": "45 Days",
+      "startDate": "13 Nov 2026",
+      "issueDate": "28 Dec 2026",
+      "mode": "Online Cohort"
+    },
+    {
+      "id": "HA-GD-2026-004",
+      "name": "Sumawer Naz",
+      "courseTitle": "Graphic Designing",
+      "courseSubtitle": "Professional Canva Designing Course",
+      "duration": "45 Days",
+      "startDate": "13 Nov 2026",
+      "issueDate": "28 Dec 2026",
+      "mode": "Online Cohort"
+    },
+    {
+      "id": "HA-GD-2026-005",
+      "name": "Aleena Safdar",
+      "courseTitle": "Graphic Designing",
+      "courseSubtitle": "Professional Canva Designing Course",
+      "duration": "45 Days",
+      "startDate": "13 Nov 2026",
+      "issueDate": "28 Dec 2026",
+      "mode": "Online Cohort"
+    },
+    {
+      "id": "HA-GD-2026-006",
+      "name": "Adan Rafique",
+      "courseTitle": "Graphic Designing",
+      "courseSubtitle": "Professional Canva Designing Course",
+      "duration": "45 Days",
+      "startDate": "13 Nov 2026",
+      "issueDate": "28 Dec 2026",
+      "mode": "Online Cohort"
+    },
+    {
+      "id": "HA-GD-2026-007",
+      "name": "Umm ul Huda Attari",
+      "courseTitle": "Graphic Designing",
+      "courseSubtitle": "Professional Canva Designing Course",
+      "duration": "45 Days",
+      "startDate": "13 Nov 2026",
+      "issueDate": "28 Dec 2026",
+      "mode": "Online Cohort"
+    }
+  ]
+}

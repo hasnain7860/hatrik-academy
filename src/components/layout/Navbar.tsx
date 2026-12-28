@@ -6,7 +6,6 @@ import { useState } from 'react';
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // Function to close menu when a link is clicked
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
@@ -23,6 +22,9 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-8">
           <Link href="/courses" className="text-brand-navy font-bold text-sm hover:text-academy-blue transition-colors">
             ALL COURSES
+          </Link>
+          <Link href="/verify" className="text-brand-navy font-bold text-sm hover:text-academy-blue transition-colors">
+            VERIFY
           </Link>
           <Link href="/about" className="text-brand-navy font-bold text-sm hover:text-academy-blue transition-colors">
             WHY US
@@ -46,7 +48,7 @@ export default function Navbar() {
       {/* Mobile Dropdown Menu */}
       <div 
         className={`absolute top-20 left-0 w-full bg-white border-b border-zinc-200 shadow-xl transition-all duration-300 ease-in-out md:hidden overflow-hidden ${
-          isMenuOpen ? 'max-h-64 opacity-100 py-6' : 'max-h-0 opacity-0 py-0'
+          isMenuOpen ? 'max-h-72 opacity-100 py-6' : 'max-h-0 opacity-0 py-0'
         }`}
       >
         <nav className="flex flex-col items-center gap-6 px-6">
@@ -56,6 +58,13 @@ export default function Navbar() {
             className="text-brand-navy font-bold text-sm tracking-widest hover:text-academy-blue transition-colors w-full text-center"
           >
             ALL COURSES
+          </Link>
+          <Link 
+            href="/verify" 
+            onClick={closeMenu}
+            className="text-brand-navy font-bold text-sm tracking-widest hover:text-academy-blue transition-colors w-full text-center"
+          >
+            VERIFY CERTIFICATE
           </Link>
           <Link 
             href="/about" 

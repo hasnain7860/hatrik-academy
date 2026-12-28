@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hatrik Academy — Private Certificate Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #0F172A; color: #E2E8F0; height: 100vh; overflow: hidden; }
+  .app-shell { display: grid; grid-template-columns: 350px 1fr; height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar { background: #111827; border-right: 1px solid #1F2937; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .sidebar-header { padding: 15px 18px; border-bottom: 1px solid #1F2937; display: flex; align-items: center; justify-content: space-between; }
+  .brand-mini { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 15px; color: #FFF; }
+  .brand-mini span { color: #3B82F6; }
+  .save-pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #064E3B; color: #6EE7B7; }
+  .save-pill.saving { background: #78350F; color: #FDE68A; }
+  .sync-banner { background: #0B192C; border-bottom: 1px solid #1E293B; padding: 7px 16px; font-size: 11px; color: #93C5FD; font-family: 'JetBrains Mono', monospace; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #1F2937; background: #0B1220; }
+  .tab-btn { padding: 10px 6px; border: none; background: transparent; color: #94A3B8; font-size: 12px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab-btn.active { color: #FFF; border-bottom-color: #2563EB; background: #111827; }
+
+  .sidebar-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .section-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #64748B; margin: 14px 0 8px; }
+  .section-label:first-child { margin-top: 0; }
+
+  .student-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .student-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; border-radius: 8px; background: #1F2937; border: 1px solid transparent; cursor: pointer; }
+  .student-item:hover { background: #263244; }
+  .student-item.active { background: #1E3A8A; border-color: #3B82F6; }
+  .student-name { font-size: 13px; font-weight: 600; color: #F8FAFC; }
+  .student-id { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94A3B8; margin-top: 2px; }
+  .student-item.active .student-id { color: #BFDBFE; }
+
+  .icon-btn { background: transparent; border: none; color: #94A3B8; cursor: pointer; font-size: 14px; padding: 4px 6px; border-radius: 4px; }
+  .icon-btn:hover { background: rgba(239,68,68,0.2); color: #FCA5A5; }
+
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: #CBD5E1; margin-bottom: 4px; }
+  .field input[type="text"], .field textarea, .field select {
+    width: 100%; padding: 8px 10px; background: #0F172A; border: 1px solid #334155;
+    border-radius: 6px; color: #F8FAFC; font-size: 12.5px; font-family: inherit;
+  }
+  .field textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
+  .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: #3B82F6; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; width: 100%; white-space: nowrap; }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .btn-primary { background: #2563EB; color: #FFF; }
+  .btn-primary:hover:not(:disabled) { background: #1D4ED8; }
+  .btn-secondary { background: #1F2937; color: #E2E8F0; border: 1px solid #374151; }
+  .btn-secondary:hover:not(:disabled) { background: #374151; }
+  .btn-gold { background: #C9A961; color: #0B1F3A; font-weight: 700; }
+  .btn-gold:hover:not(:disabled) { background: #B89549; }
+  .btn-danger { background: #7F1D1D; color: #FECACA; }
+  .btn-danger:hover:not(:disabled) { background: #991B1B; }
+
+  .upload-box { border: 1.5px dashed #475569; border-radius: 8px; padding: 14px; text-align: center; background: #0F172A; cursor: pointer; margin-bottom: 12px; }
+  .upload-box:hover { border-color: #3B82F6; background: #131E35; }
+  .upload-box p { font-size: 12px; color: #CBD5E1; font-weight: 600; }
+  .upload-box small { font-size: 11px; color: #64748B; display: block; margin-top: 4px; }
+  .range-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #CBD5E1; margin-bottom: 3px; }
+  input[type="range"] { width: 100%; accent-color: #3B82F6; margin-bottom: 10px; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #E2E8F0; margin-bottom: 10px; cursor: pointer; }
+
+  /* WORKSPACE */
+  .workspace { display: flex; flex-direction: column; height: 100vh; background: #1E293B; background-image: radial-gradient(#334155 1px, transparent 1px); background-size: 20px 20px; position: relative; }
+  .topbar { min-height: 54px; background: #111827; border-bottom: 1px solid #1F2937; padding: 8px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .theme-switch { display: flex; background: #0F172A; padding: 3px; border-radius: 8px; border: 1px solid #334155; }
+  .theme-pill { border: none; background: transparent; color: #94A3B8; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+  .theme-pill.active { background: #2563EB; color: #FFF; }
+  .export-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .export-group .btn { width: auto; padding: 7px 12px; font-size: 12px; }
+
+  .toast { position: absolute; bottom: 18px; right: 20px; background: #064E3B; border: 1px solid #10B981; color: #ECFDF5; padding: 10px 15px; border-radius: 8px; font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.4); z-index: 50; display: none; }
+  .toast.show { display: block; }
+
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 20px; }
+  #scale-wrapper { transform-origin: center center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55); }
+
+  /* CERTIFICATE CANVAS (1123 x 794 = A4 Landscape) */
+  .cert-sheet { width: 1123px; height: 794px; position: relative; overflow: hidden; color: #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .cert-sheet.theme-classic { background: #FCFBF7; padding: 28px; }
+  .cert-sheet.theme-classic .cert-frame { width: 100%; height: 100%; border: 2.5px solid #0B1F3A; position: relative; padding: 10px; }
+  .cert-sheet.theme-classic .cert-inner { width: 100%; height: 100%; border: 1px solid #C9A961; padding: 32px 64px 30px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; position: relative; }
+  .corner { position: absolute; width: 18px; height: 18px; pointer-events: none; }
+  .corner-tl { top: 8px; left: 8px; border-top: 2px solid #0B1F3A; border-left: 2px solid #0B1F3A; }
+  .corner-tr { top: 8px; right: 8px; border-top: 2px solid #0B1F3A; border-right: 2px solid #0B1F3A; }
+  .corner-bl { bottom: 8px; left: 8px; border-bottom: 2px solid #0B1F3A; border-left: 2px solid #0B1F3A; }
+  .corner-br { bottom: 8px; right: 8px; border-bottom: 2px solid #0B1F3A; border-right: 2px solid #0B1F3A; }
+
+  .cert-sheet.theme-modern { background: #FFFFFF; padding: 0; }
+  .cert-sheet.theme-modern .cert-frame { width: 100%; height: 100%; border-top: 12px solid #0B1F3A; border-bottom: 12px solid #0B1F3A; position: relative; padding: 26px 40px; }
+  .cert-sheet.theme-modern .cert-frame::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: #C9A961; }
+  .cert-sheet.theme-modern .cert-frame::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 3.5px; background: #C9A961; }
+  .cert-sheet.theme-modern .cert-inner { width: 100%; height: 100%; border: 1px solid #E2E8F0; padding: 30px 62px 28px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; position: relative; }
+  .cert-sheet.theme-modern .corner { display: none; }
+
+  .cert-top { display: flex; flex-direction: column; align-items: center; gap: 13px; width: 100%; }
+  .brand-lockup { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .hatrik-academy-mark { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 27px; font-weight: 800; letter-spacing: -0.03em; color: #0B1F3A; line-height: 1; }
+  .hatrik-academy-mark span { color: #2563EB; font-weight: 700; }
+  .brand-divider { width: 1px; height: 28px; background: #CBD5E1; }
+  .ventures-lockup { display: flex; align-items: center; gap: 9px; text-align: left; }
+  .ventures-text { display: flex; flex-direction: column; }
+  .ventures-sub { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #64748B; }
+  .ventures-name { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 800; color: #0B1F3A; letter-spacing: 0.03em; }
+
+  .doc-title-row { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; max-width: 640px; }
+  .title-hairline { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #C9A961, transparent); }
+  .doc-type { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase; color: #0B1F3A; white-space: nowrap; }
+
+  .cert-center { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 4px 0; }
+  .kicker { font-size: 11.5px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #64748B; margin-bottom: 8px; }
+  .recipient-name { font-family: 'Newsreader', Georgia, serif; font-weight: 600; color: #0B1F3A; line-height: 1.12; letter-spacing: -0.01em; padding: 0 28px 10px; border-bottom: 1.5px solid #C9A961; margin-bottom: 13px; }
+  .completion-lead { font-size: 13.5px; color: #475569; margin-bottom: 7px; }
+  .course-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 27px; font-weight: 800; color: #0B1F3A; letter-spacing: 0.01em; text-transform: uppercase; line-height: 1.15; }
+  .course-subtitle { font-size: 15px; font-weight: 700; color: #2563EB; margin-top: 4px; margin-bottom: 11px; }
+  .course-desc { font-size: 13.5px; line-height: 1.64; color: #334155; max-width: 770px; margin: 0 auto; }
+
+  .meta-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; max-width: 820px; margin-top: 18px; padding: 11px 0; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; }
+  .theme-classic .meta-strip { border-color: #E2DAC8; }
+  .meta-cell-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #64748B; margin-bottom: 3px; }
+  .meta-cell-val { font-size: 13px; font-weight: 700; color: #0B1F3A; }
+
+  .cert-footer { width: 100%; max-width: 820px; display: flex; align-items: flex-end; justify-content: space-between; padding-top: 6px; }
+  .sign-block { width: 310px; text-align: center; position: relative; }
+  .sign-canvas-area { height: 76px; width: 100%; position: relative; overflow: visible; display: flex; align-items: flex-end; justify-content: center; }
+  .sign-photo { position: absolute; width: auto; max-width: none; max-height: none; user-select: none; pointer-events: none; z-index: 5; }
+  .sign-placeholder { font-size: 11px; color: #94A3B8; border: 1px dashed #CBD5E1; padding: 8px 14px; border-radius: 4px; margin-bottom: 8px; }
+  .sign-rule { width: 100%; height: 1.5px; background: #0B1F3A; margin: 4px 0 8px; position: relative; z-index: 2; }
+  .sign-name { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0B1F3A; }
+  .sign-title { font-size: 11.5px; color: #475569; margin-top: 2px; }
+
+  .verify-block {
+    display: flex; align-items: center; gap: 15px;
+    padding: 10px 16px 10px 11px;
+    background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 3.5px solid #0B1F3A;
+    border-radius: 8px; text-align: left; box-shadow: 0 2px 8px rgba(11, 31, 58, 0.05);
+  }
+  .verify-block.verify-no-qr { padding: 13px 18px; min-width: 255px; }
+  .theme-classic .verify-block { background: #FFFFFF; border-color: #DCD3BF; border-left: 3.5px solid #0B1F3A; }
+  .qr-frame { width: 78px; height: 78px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 2px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .qr-img { width: 72px; height: 72px; display: block; }
+  .verify-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.13em; color: #2563EB; }
+  .verify-dot { width: 6px; height: 6px; border-radius: 999px; background: #C9A961; display: inline-block; }
+  .verify-id { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 700; color: #0B1F3A; margin: 4px 0 3px; letter-spacing: 0.02em; }
+  .verify-url { font-size: 10.5px; color: #334155; font-weight: 600; }
+  .verify-hint { font-size: 9.5px; color: #64748B; margin-top: 2px; }
+
+  #print-root { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #FFF; height: auto; overflow: visible; }
+    .app-shell { display: none !important; }
+    #print-root { display: block !important; }
+    .print-page { width: 297mm; height: 210mm; page-break-after: always; break-after: page; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .print-page:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-mini">HATRIK <span>Studio</span></div>
+      <div id="save-pill" class="save-pill">Synced</div>
+    </div>
+    <div class="sync-banner">Live DB → src/data/certificates.json</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="students">Students</button>
+      <button class="tab-btn" data-tab="course">Course & QR</button>
+      <button class="tab-btn" data-tab="signature">CEO Sign</button>
+    </div>
+
+    <div class="sidebar-body">
+      <div id="tab-students" class="tab-panel active">
+        <div class="section-label">Live Certificate Records</div>
+        <div id="student-list" class="student-list"></div>
+        <button id="add-student-btn" class="btn btn-secondary" style="margin-bottom:14px;">+ Add New Student</button>
+
+        <div class="section-label">Selected Student</div>
+        <div class="field"><label>Student Full Name</label><input type="text" id="inp-name" /></div>
+        <div class="range-row"><span>Student Name Size</span><span id="val-name-size">46px</span></div>
+        <input type="range" id="set-name-size" min="34" max="58" value="46" />
+        <div class="grid-2">
+          <div class="field"><label>Certificate ID</label><input type="text" id="inp-id" /></div>
+          <div class="field"><label>Issue Date</label><input type="text" id="inp-issue-date" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Start Date</label><input type="text" id="inp-start-date" /></div>
+          <div class="field"><label>Duration</label><input type="text" id="inp-duration" /></div>
+        </div>
+      </div>
+
+      <div id="tab-course" class="tab-panel">
+        <div class="section-label">Course Info (Synced to Live /verify)</div>
+        <div class="field"><label>Course Main Title</label><input type="text" id="set-course-title" /></div>
+        <div class="field"><label>Course Subtitle</label><input type="text" id="set-course-subtitle" /></div>
+        <div class="field"><label>Course Description (3 Lines)</label><textarea id="set-description"></textarea></div>
+        <div class="grid-2">
+          <div class="field"><label>Delivery Mode</label><input type="text" id="set-mode" /></div>
+          <div class="field"><label>Default Issue Date</label><input type="text" id="set-issue-date" /></div>
+        </div>
+        <button id="apply-all-btn" class="btn btn-secondary" style="margin-bottom:16px;">Apply Course Info to All Students</button>
+
+        <div class="section-label">Verification Box Mode (No URL Printed)</div>
+        <div class="field">
+          <label>Verification Display</label>
+          <select id="set-qr-style">
+            <option value="branded">Branded QR + ID (No URL Text — Redirect Safe)</option>
+            <option value="minimal">Minimal QR + ID (No URL Text)</option>
+            <option value="none">No QR — ID + Hatrik Website Text Only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>QR Target URL (Encoded Inside QR Only)</label>
+          <input type="text" id="set-verify-url" />
+        </div>
+      </div>
+
+      <div id="tab-signature" class="tab-panel">
+        <div class="section-label">CEO Signatory (Only Signatory)</div>
+        <div class="field"><label>CEO Name</label><input type="text" id="set-ceo-name" /></div>
+        <div class="field"><label>CEO Title</label><input type="text" id="set-ceo-title" /></div>
+
+        <div class="section-label">Upload Signature Photo</div>
+        <div id="upload-trigger" class="upload-box">
+          <p>Click to upload CEO Signature Photo</p>
+          <small>PNG/JPG — white paper photo automatically cleans up</small>
+        </div>
+        <input type="file" id="sign-file-input" accept="image/*" style="display:none" />
+
+        <label class="checkbox-row"><input type="checkbox" id="set-sign-clean" checked />Auto-remove white paper background</label>
+        <div class="range-row"><span>Paper Cleanup Strength</span><span id="val-threshold">215</span></div>
+        <input type="range" id="set-sign-threshold" min="110" max="248" value="215" />
+
+        <div class="range-row"><span>Signature Size (Up to 300%)</span><span id="val-scale">135%</span></div>
+        <input type="range" id="set-sign-scale" min="50" max="300" step="5" value="135" />
+
+        <div class="range-row"><span>Vertical Position (Up / Down)</span><span id="val-offset-y">0px</span></div>
+        <input type="range" id="set-sign-offset-y" min="-60" max="60" value="0" />
+
+        <div class="range-row"><span>Horizontal Position (Left / Right)</span><span id="val-offset-x">0px</span></div>
+        <input type="range" id="set-sign-offset-x" min="-80" max="80" value="0" />
+
+        <button id="remove-sign-btn" class="btn btn-danger" style="margin-top:8px;">Remove Saved Signature</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="theme-switch">
+        <button class="theme-pill active" data-theme="classic">Classic Paper</button>
+        <button class="theme-pill" data-theme="modern">Modern Framed</button>
+      </div>
+      <div class="export-group">
+        <button id="btn-png-one" class="btn btn-secondary">PNG (Current)</button>
+        <button id="btn-pdf-one" class="btn btn-primary">PDF (Current)</button>
+        <button id="btn-pdf-sep-all" class="btn btn-gold">All Separate PDFs (ZIP + Folder)</button>
+        <button id="btn-print-all" class="btn btn-secondary">Print Vector (1 PDF)</button>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <div id="scale-wrapper"><div id="cert-sheet" class="cert-sheet theme-classic"></div></div>
+    </div>
+    <div id="toast" class="toast"></div>
+  </main>
+</div>
+
+<div id="print-root"></div>
+
+<script>
+let publicData = null, studio = null, activeIndex = 0, rawSignImg = null, processedSignDataUrl = "", saveTimer = null;
+
+const VENTURES_SVG = `<svg width="26" height="28" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="23" width="7" height="14" rx="3.5" fill="#0B1F3A"/><rect x="13" y="16" width="7" height="21" rx="3.5" fill="#0B1F3A"/><rect x="24" y="10" width="7" height="27" rx="3.5" fill="#C9A961"/><circle cx="27.5" cy="4.5" r="3.5" fill="#C9A961"/></svg>`;
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function showToast(msg, duration = 4500) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), duration);
+}
+
+function fillRoundedRect(ctx, x, y, w, h, r, color) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function generateExecutiveQRDataUrl(certId) {
+  const style = studio.qrStyle || "branded";
+  if (style === "none") return "";
+  const base = (publicData.organization.verifyBaseUrl || "https://hatrik-academy.vercel.app/verify").replace(/\/+$/, "");
+  const fullUrl = `${base}/${encodeURIComponent(certId)}`;
+
+  const qr = qrcode(0, "H");
+  qr.addData(fullUrl);
+  qr.make();
+
+  const count = qr.getModuleCount();
+  const size = 600, margin = 34, cell = (size - margin * 2) / count;
+  const canvas = document.createElement("canvas");
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, size, size);
+
+  const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
+  let badgeCells = Math.min(9, Math.max(5, Math.round(count * 0.21)));
+  if (badgeCells % 2 === 0) badgeCells += 1;
+  const mid = Math.floor(count / 2), half = Math.floor(badgeCells / 2);
+  const inBadge = (r, c) => style === "branded" && r >= mid - half && r <= mid + half && c >= mid - half && c <= mid + half;
+
+  const inset = cell * 0.08, dotSize = cell - inset * 2, dotRadius = cell * 0.34;
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (isFinder(r, c) || inBadge(r, c)) continue;
+      if (qr.isDark(r, c)) fillRoundedRect(ctx, margin + c * cell + inset, margin + r * cell + inset, dotSize, dotSize, dotRadius, "#0B1F3A");
+    }
+  }
+
+  [[0, 0], [0, count - 7], [count - 7, 0]].forEach(([fr, fc]) => {
+    const x = margin + fc * cell, y = margin + fr * cell;
+    fillRoundedRect(ctx, x, y, 7 * cell, 7 * cell, cell * 1.55, "#0B1F3A");
+    fillRoundedRect(ctx, x + cell, y + cell, 5 * cell, 5 * cell, cell * 0.95, "#FFFFFF");
+    fillRoundedRect(ctx, x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, cell * 0.65, "#2563EB");
+  });
+
+  if (style === "branded") {
+    const bx = margin + (mid - half) * cell, by = margin + (mid - half) * cell, bw = badgeCells * cell;
+    fillRoundedRect(ctx, bx, by, bw, bw, cell * 1.1, "#FFFFFF");
+    ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = Math.max(2, cell * 0.16); ctx.stroke();
+
+    const pad = bw * 0.22, iw = bw - pad * 2, ih = bw - pad * 2;
+    const barW = iw * 0.24, gap = (iw - barW * 3) / 2, baseY = by + pad + ih;
+    fillRoundedRect(ctx, bx + pad, baseY - ih * 0.44, barW, ih * 0.44, barW / 2, "#0B1F3A");
+    fillRoundedRect(ctx, bx + pad + barW + gap, baseY - ih * 0.65, barW, ih * 0.65, barW / 2, "#0B1F3A");
+    const bar3X = bx + pad + (barW + gap) * 2;
+    fillRoundedRect(ctx, bar3X, baseY - ih * 0.72, barW, ih * 0.72, barW / 2, "#C9A961");
+    ctx.beginPath();
+    ctx.arc(bar3X + barW / 2, by + pad + barW * 0.55, barW * 0.52, 0, Math.PI * 2);
+    ctx.fillStyle = "#C9A961"; ctx.fill();
+  }
+
+  return canvas.toDataURL("image/png");
+}
+
+function buildCertHTML(cert, org, def, st, signUrl, qrDataUrl) {
+  const signHeight = Math.round(72 * ((st.signScale || 135) / 100));
+  const signStyle = `height:${signHeight}px; left:calc(50% + ${st.signOffsetX || 0}px); bottom:${4 - (st.signOffsetY || 0)}px; transform:translateX(-50%);`;
+  const noQr = (st.qrStyle === "none");
+
+  const verifyHTML = noQr ? `
+    <div class="verify-block verify-no-qr">
+      <div>
+        <div class="verify-badge"><span class="verify-dot"></span>Credential ID</div>
+        <div class="verify-id">${escapeHtml(cert.id)}</div>
+        <div class="verify-url">Verify at Hatrik Academy Official Website</div>
+      </div>
+    </div>` : `
+    <div class="verify-block">
+      <div class="qr-frame"><img src="${qrDataUrl}" class="qr-img" alt="Verification QR Code" /></div>
+      <div>
+        <div class="verify-badge"><span class="verify-dot"></span>Verified Credential</div>
+        <div class="verify-id">${escapeHtml(cert.id)}</div>
+        <div class="verify-url">Verify at Hatrik Academy Website</div>
+        <div class="verify-hint">Scan QR or enter Credential ID online</div>
+      </div>
+    </div>`;
+
+  return `
+    <div class="cert-frame"><div class="cert-inner">
+      <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+      <div class="cert-top">
+        <div class="brand-lockup">
+          <div class="hatrik-academy-mark">HATRIK <span>Academy</span></div>
+          <div class="brand-divider"></div>
+          <div class="ventures-lockup">${VENTURES_SVG}
+            <div class="ventures-text">
+              <span class="ventures-sub">A Project of</span>
+              <span class="ventures-name">${escapeHtml((org.parentCompany || "Hatrik Ventures").toUpperCase())}</span>
+            </div>
+          </div>
+        </div>
+        <div class="doc-title-row"><div class="title-hairline"></div><div class="doc-type">Certificate of Completion</div><div class="title-hairline"></div></div>
+      </div>
+      <div class="cert-center">
+        <div class="kicker">This is to certify that</div>
+        <div class="recipient-name" style="font-size:${st.nameSize || 46}px;">${escapeHtml(cert.name)}</div>
+        <div class="completion-lead">has successfully completed the online professional training program in</div>
+        <div class="course-title">${escapeHtml(cert.courseTitle || def.courseTitle)}</div>
+        <div class="course-subtitle">${escapeHtml(cert.courseSubtitle || def.courseSubtitle)}</div>
+        <div class="course-desc">${escapeHtml(def.description)}</div>
+        <div class="meta-strip">
+          <div><div class="meta-cell-label">Duration</div><div class="meta-cell-val">${escapeHtml(cert.duration || def.duration)}</div></div>
+          <div><div class="meta-cell-label">Commenced</div><div class="meta-cell-val">${escapeHtml(cert.startDate || def.startDate)}</div></div>
+          <div><div class="meta-cell-label">Issued On</div><div class="meta-cell-val">${escapeHtml(cert.issueDate || def.issueDate)}</div></div>
+          <div><div class="meta-cell-label">Format</div><div class="meta-cell-val">${escapeHtml(cert.mode || def.mode)}</div></div>
+        </div>
+      </div>
+      <div class="cert-footer">
+        <div class="sign-block">
+          <div class="sign-canvas-area">
+            ${signUrl ? `<img src="${signUrl}" class="sign-photo" style="${signStyle}" alt="CEO Signature" />` : `<div class="sign-placeholder">Upload CEO Signature Photo (CEO Sign tab)</div>`}
+          </div>
+          <div class="sign-rule"></div>
+          <div class="sign-name">${escapeHtml(org.ceoName)}</div>
+          <div class="sign-title">${escapeHtml(org.ceoTitle)}</div>
+        </div>
+        ${verifyHTML}
+      </div>
+    </div></div>`;
+}
+
+function processSignature() {
+  if (!rawSignImg) { processedSignDataUrl = ""; renderPreview(); return; }
+  const canvas = document.createElement("canvas");
+  let w = rawSignImg.naturalWidth || rawSignImg.width, h = rawSignImg.naturalHeight || rawSignImg.height;
+  if (w > 1000) { h = Math.round(h * (1000 / w)); w = 1000; }
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(rawSignImg, 0, 0, w, h);
+  if (studio.signCleanBg) {
+    const imgData = ctx.getImageData(0, 0, w, h), d = imgData.data, thresh = Number(studio.signThreshold || 215), feather = 28;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      if (lum >= thresh) d[i + 3] = 0;
+      else if (lum > thresh - feather) d[i + 3] = Math.round(d[i + 3] * ((thresh - lum) / feather));
+      else { d[i] *= 0.72; d[i + 1] *= 0.72; d[i + 2] *= 0.85; }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+  processedSignDataUrl = canvas.toDataURL("image/png");
+  renderPreview();
+}
+
+function renderPreview() {
+  if (!publicData || !publicData.certificates.length) return;
+  const cert = publicData.certificates[activeIndex] || publicData.certificates[0];
+  const sheet = document.getElementById("cert-sheet");
+  sheet.className = `cert-sheet theme-${studio.theme || "classic"}`;
+  sheet.innerHTML = buildCertHTML(cert, publicData.organization, publicData.defaults, studio, processedSignDataUrl, generateExecutiveQRDataUrl(cert.id));
+  fitStage();
+}
+
+function renderSidebar() {
+  const list = document.getElementById("student-list");
+  document.querySelector('[data-tab="students"]').textContent = `Students (${publicData.certificates.length})`;
+  list.innerHTML = "";
+  publicData.certificates.forEach((c, idx) => {
+    const row = document.createElement("div");
+    row.className = "student-item" + (idx === activeIndex ? " active" : "");
+    row.innerHTML = `<div><div class="student-name">${idx + 1}. ${escapeHtml(c.name)}</div><div class="student-id">${escapeHtml(c.id)}</div></div><button class="icon-btn" title="Delete" data-del="${idx}">✕</button>`;
+    row.addEventListener("click", (e) => {
+      if (e.target.dataset.del !== undefined) return;
+      activeIndex = idx; syncInputs(); renderSidebar(); renderPreview();
+    });
+    row.querySelector("[data-del]").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (publicData.certificates.length <= 1) return alert("Kam az kam 1 student zaroori hai.");
+      if (!confirm(`Delete ${c.name}?`)) return;
+      publicData.certificates.splice(idx, 1);
+      if (activeIndex >= publicData.certificates.length) activeIndex = publicData.certificates.length - 1;
+      syncInputs(); renderSidebar(); renderPreview(); scheduleSave();
+    });
+    list.appendChild(row);
+  });
+}
+
+function syncInputs() {
+  const c = publicData.certificates[activeIndex], d = publicData.defaults, o = publicData.organization;
+  document.getElementById("inp-name").value = c.name || "";
+  document.getElementById("inp-id").value = c.id || "";
+  document.getElementById("inp-issue-date").value = c.issueDate || d.issueDate || "";
+  document.getElementById("inp-start-date").value = c.startDate || d.startDate || "";
+  document.getElementById("inp-duration").value = c.duration || d.duration || "";
+  document.getElementById("set-name-size").value = studio.nameSize || 46;
+  document.getElementById("val-name-size").textContent = (studio.nameSize || 46) + "px";
+  document.getElementById("set-course-title").value = d.courseTitle || "";
+  document.getElementById("set-course-subtitle").value = d.courseSubtitle || "";
+  document.getElementById("set-description").value = d.description || "";
+  document.getElementById("set-mode").value = d.mode || "";
+  document.getElementById("set-issue-date").value = d.issueDate || "";
+  document.getElementById("set-verify-url").value = o.verifyBaseUrl || "";
+  document.getElementById("set-qr-style").value = studio.qrStyle || "branded";
+  document.getElementById("set-ceo-name").value = o.ceoName || "";
+  document.getElementById("set-ceo-title").value = o.ceoTitle || "";
+  document.getElementById("set-sign-clean").checked = studio.signCleanBg !== false;
+  document.getElementById("set-sign-threshold").value = studio.signThreshold || 215;
+  document.getElementById("val-threshold").textContent = studio.signThreshold || 215;
+  document.getElementById("set-sign-scale").value = studio.signScale || 135;
+  document.getElementById("val-scale").textContent = (studio.signScale || 135) + "%";
+  document.getElementById("set-sign-offset-y").value = studio.signOffsetY || 0;
+  document.getElementById("val-offset-y").textContent = (studio.signOffsetY || 0) + "px";
+  document.getElementById("set-sign-offset-x").value = studio.signOffsetX || 0;
+  document.getElementById("val-offset-x").textContent = (studio.signOffsetX || 0) + "px";
+  document.querySelectorAll(".theme-pill").forEach(btn => btn.classList.toggle("active", btn.dataset.theme === (studio.theme || "classic")));
+}
+
+function scheduleSave() {
+  const pill = document.getElementById("save-pill");
+  pill.textContent = "Saving..."; pill.classList.add("saving");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await fetch("/api/db", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ publicData, studio }) });
+      pill.textContent = "Synced"; pill.classList.remove("saving");
+    } catch { pill.textContent = "Save Error"; }
+  }, 250);
+}
+
+function fitStage() {
+  const stage = document.getElementById("stage");
+  const scale = Math.min((stage.clientWidth - 40) / 1123, (stage.clientHeight - 40) / 794, 1);
+  document.getElementById("scale-wrapper").style.transform = `scale(${Math.max(0.25, scale)})`;
+}
+
+async function captureSheetCanvas() {
+  return await html2canvas(document.getElementById("cert-sheet"), {
+    scale: 3, useCORS: true, backgroundColor: "#FFFFFF",
+    onclone: (doc) => { const w = doc.getElementById("scale-wrapper"); if (w) w.style.transform = "none"; }
+  });
+}
+
+async function buildSinglePDFInstance() {
+  const canvas = await captureSheetCanvas();
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+  pdf.addImage(canvas.toDataURL("image/jpeg", 0.96), "JPEG", 0, 0, 297, 210, undefined, "FAST");
+  return pdf;
+}
+
+function getSafeFileBase(cert) {
+  return `${(cert.id || "CERT").trim().replace(/[^a-zA-Z0-9-]+/g, "_")}_${(cert.name || "Student").trim().replace(/[^a-zA-Z0-9]+/g, "_")}`;
+}
+
+function triggerVectorPrint(certs) {
+  const root = document.getElementById("print-root");
+  root.innerHTML = "";
+  const themeClass = `cert-sheet theme-${studio.theme || "classic"}`;
+  certs.forEach((cert) => {
+    const page = document.createElement("div"); page.className = "print-page";
+    const sheet = document.createElement("div"); sheet.className = themeClass;
+    sheet.innerHTML = buildCertHTML(cert, publicData.organization, publicData.defaults, studio, processedSignDataUrl, generateExecutiveQRDataUrl(cert.id));
+    page.appendChild(sheet); root.appendChild(page);
+  });
+  setTimeout(() => window.print(), 250);
+}
+
+function bindEvents() {
+  window.addEventListener("resize", fitStage);
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+  }));
+  document.querySelectorAll(".theme-pill").forEach(btn => btn.addEventListener("click", () => {
+    studio.theme = btn.dataset.theme; syncInputs(); renderPreview(); scheduleSave();
+  }));
+
+  [["inp-name","name"],["inp-id","id"],["inp-issue-date","issueDate"],["inp-start-date","startDate"],["inp-duration","duration"]].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener("input", (e) => {
+      publicData.certificates[activeIndex][key] = e.target.value; renderSidebar(); renderPreview(); scheduleSave();
+    });
+  });
+
+  document.getElementById("set-name-size").addEventListener("input", (e) => {
+    studio.nameSize = Number(e.target.value); document.getElementById("val-name-size").textContent = e.target.value + "px"; renderPreview(); scheduleSave();
+  });
+
+  document.getElementById("add-student-btn").addEventListener("click", () => {
+    const d = publicData.defaults, nextNum = String(publicData.certificates.length + 1).padStart(3, "0");
+    publicData.certificates.push({ id: `HA-GD-2026-${nextNum}`, name: "New Student Name", courseTitle: d.courseTitle, courseSubtitle: d.courseSubtitle, duration: d.duration, startDate: d.startDate, issueDate: d.issueDate, mode: d.mode });
+    activeIndex = publicData.certificates.length - 1; syncInputs(); renderSidebar(); renderPreview(); scheduleSave();
+  });
+
+  [["set-course-title","courseTitle"],["set-course-subtitle","courseSubtitle"],["set-description","description"],["set-mode","mode"],["set-issue-date","issueDate"]].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener("input", (e) => {
+      publicData.defaults[key] = e.target.value;
+      if (key === "courseTitle" || key === "courseSubtitle" || key === "mode") publicData.certificates[activeIndex][key] = e.target.value;
+      renderPreview(); scheduleSave();
+    });
+  });
+
+  [["set-verify-url","verifyBaseUrl"],["set-ceo-name","ceoName"],["set-ceo-title","ceoTitle"]].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener("input", (e) => {
+      publicData.organization[key] = e.target.value; renderPreview(); scheduleSave();
+    });
+  });
+
+  document.getElementById("set-qr-style").addEventListener("change", (e) => { studio.qrStyle = e.target.value; renderPreview(); scheduleSave(); });
+
+  document.getElementById("apply-all-btn").addEventListener("click", () => {
+    const d = publicData.defaults;
+    publicData.certificates.forEach(c => { c.courseTitle = d.courseTitle; c.courseSubtitle = d.courseSubtitle; c.mode = d.mode; c.issueDate = d.issueDate; });
+    syncInputs(); renderPreview(); scheduleSave(); showToast("Course info sabhi students par apply aur save ho gayi!");
+  });
+
+  const fileInput = document.getElementById("sign-file-input");
+  document.getElementById("upload-trigger").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      await fetch("/api/signature", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dataUrl: ev.target.result }) });
+      loadSignatureImage(ev.target.result);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("set-sign-clean").addEventListener("change", (e) => { studio.signCleanBg = e.target.checked; processSignature(); scheduleSave(); });
+  document.getElementById("set-sign-threshold").addEventListener("input", (e) => { studio.signThreshold = Number(e.target.value); document.getElementById("val-threshold").textContent = e.target.value; processSignature(); scheduleSave(); });
+  document.getElementById("set-sign-scale").addEventListener("input", (e) => { studio.signScale = Number(e.target.value); document.getElementById("val-scale").textContent = e.target.value + "%"; renderPreview(); scheduleSave(); });
+  document.getElementById("set-sign-offset-y").addEventListener("input", (e) => { studio.signOffsetY = Number(e.target.value); document.getElementById("val-offset-y").textContent = e.target.value + "px"; renderPreview(); scheduleSave(); });
+  document.getElementById("set-sign-offset-x").addEventListener("input", (e) => { studio.signOffsetX = Number(e.target.value); document.getElementById("val-offset-x").textContent = e.target.value + "px"; renderPreview(); scheduleSave(); });
+  document.getElementById("remove-sign-btn").addEventListener("click", async () => { await fetch("/api/signature", { method: "DELETE" }); rawSignImg = null; processedSignDataUrl = ""; renderPreview(); });
+
+  document.getElementById("btn-png-one").addEventListener("click", async () => {
+    const btn = document.getElementById("btn-png-one"); btn.disabled = true;
+    const canvas = await captureSheetCanvas();
+    const a = document.createElement("a"); a.download = `${getSafeFileBase(publicData.certificates[activeIndex])}.png`; a.href = canvas.toDataURL("image/png"); a.click();
+    btn.disabled = false;
+  });
+
+  document.getElementById("btn-pdf-one").addEventListener("click", async () => {
+    const btn = document.getElementById("btn-pdf-one"), orig = btn.textContent;
+    btn.disabled = true; btn.textContent = "Generating PDF...";
+    try {
+      const filename = `${getSafeFileBase(publicData.certificates[activeIndex])}.pdf`;
+      const pdf = await buildSinglePDFInstance();
+      await fetch("/api/save-export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename, base64: pdf.output("datauristring") }) });
+      pdf.save(filename);
+      showToast(`Saved: ${filename} (Downloads + cert-studio/exports/)`);
+    } finally { btn.textContent = orig; btn.disabled = false; }
+  });
+
+  document.getElementById("btn-pdf-sep-all").addEventListener("click", async () => {
+    const btn = document.getElementById("btn-pdf-sep-all"), orig = btn.textContent, savedIndex = activeIndex;
+    btn.disabled = true;
+    try {
+      const zip = new JSZip(), total = publicData.certificates.length;
+      for (let i = 0; i < total; i++) {
+        activeIndex = i; btn.textContent = `Building PDF ${i + 1}/${total}...`;
+        renderPreview(); await new Promise(r => setTimeout(r, 180));
+        const filename = `${getSafeFileBase(publicData.certificates[i])}.pdf`;
+        const pdf = await buildSinglePDFInstance();
+        await fetch("/api/save-export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename, base64: pdf.output("datauristring") }) });
+        zip.file(filename, pdf.output("arraybuffer"));
+      }
+      btn.textContent = "Packaging ZIP...";
+      const url = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
+      const a = document.createElement("a"); a.href = url; a.download = "Hatrik_Academy_Certificates_PDFs.zip"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(`Done! All ${total} separate PDFs saved in cert-studio/exports/ + ZIP downloaded.`, 7000);
+    } catch (err) { alert("Export error: " + err.message); }
+    finally { activeIndex = savedIndex; renderSidebar(); renderPreview(); btn.textContent = orig; btn.disabled = false; }
+  });
+
+  document.getElementById("btn-print-all").addEventListener("click", () => triggerVectorPrint(publicData.certificates));
+}
+
+function loadSignatureImage(src) {
+  const img = new Image(); img.crossOrigin = "anonymous";
+  img.onload = () => { rawSignImg = img; processSignature(); };
+  img.src = src;
+}
+
+async function init() {
+  const payload = await (await fetch("/api/db")).json();
+  publicData = payload.publicData; studio = payload.studio;
+  if (!studio.qrStyle) studio.qrStyle = "branded";
+  bindEvents(); syncInputs(); renderSidebar();
+  if (payload.hasSignature) loadSignatureImage(`/assets/ceo-signature.png?t=${Date.now()}`);
+  else renderPreview();
+}
+init();
+</script>
+</body>
+</html>
